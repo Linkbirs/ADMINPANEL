@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IDILSA | Panel Empresa</title>
+<title>IDILSA | Panel Admin</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 
@@ -20,58 +20,63 @@ color:#111;
 
 .hero{
 height:260px;
-background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),
-url("https://images.unsplash.com/photo-1581092160562-40aa08e78837");
+background:
+linear-gradient(rgba(0,0,0,0.35),rgba(0,0,0,0.55)),
+url("https://i.ibb.co/HDMyyLZs/trabajadores.jpg");
 background-size:cover;
+background-position:center;
 display:flex;
 align-items:center;
 justify-content:center;
-}
-
-.hero-content{
-color:white;
 text-align:center;
 }
 
-.hero-content img{
-width:90px;
+.hero img{
+width:110px;
+border-radius:14px;
 margin-bottom:10px;
 }
 
-.hero-content h1{
-font-size:2rem;
+.hero h1{
+font-size:2.2rem;
+color:white;
 font-weight:800;
 }
 
-.hero-content span{
+.hero span{
 color:#4aa3ff;
 }
 
-/* CONTAINER */
+/* CONTENEDOR */
 
 .container{
 max-width:900px;
-margin:-60px auto 0;
-padding:0 16px 80px;
+margin:40px auto;
+padding:0 16px;
 }
 
 /* CARD */
 
 .card{
 background:white;
-border-radius:24px;
+border-radius:22px;
 padding:30px;
-box-shadow:0 30px 70px rgba(0,0,0,.15);
+box-shadow:0 25px 60px rgba(0,0,0,.15);
 }
 
-/* COMMENT */
+/* COMMENTS */
+
+.comments{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
 
 .comment{
-background:white;
-border-radius:16px;
+background:#fff;
 padding:18px;
-margin-bottom:18px;
-box-shadow:0 8px 25px rgba(0,0,0,.1);
+border-radius:16px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
 }
 
 .username{
@@ -81,49 +86,41 @@ margin-bottom:6px;
 
 .comment p{
 font-size:14px;
+line-height:1.6;
 color:#444;
 }
 
-/* RESPUESTA */
-
 .reply-box{
-margin-top:12px;
-background:#f3f6ff;
-padding:12px;
-border-radius:10px;
+margin-top:10px;
 }
 
 .reply-box textarea{
 width:100%;
 padding:10px;
-margin-top:8px;
-border-radius:8px;
+border-radius:10px;
 border:1px solid #ccc;
+margin-top:6px;
 }
 
 .reply-box button{
 margin-top:8px;
-padding:10px 16px;
 background:#003B8E;
 color:white;
 border:none;
-border-radius:8px;
+padding:10px 14px;
+border-radius:10px;
 cursor:pointer;
 }
 
 </style>
-
 </head>
 
 <body>
 
 <section class="hero">
-<div class="hero-content">
-
+<div>
 <img src="WhatsApp Image 2026-03-07 at 9.50.29 PM.jpeg">
-
 <h1>Panel <span>IDILSA</span></h1>
-
 </div>
 </section>
 
@@ -131,7 +128,7 @@ cursor:pointer;
 
 <div class="card">
 
-<div id="comments"></div>
+<div class="comments" id="comments"></div>
 
 </div>
 
@@ -147,8 +144,6 @@ const ACCESS_KEY="$2a$10$I6PZpdf7tigg4VzFm.HK4.0prPJwN4BpoCJiiLFEAzstr9juBlx.K"
 
 let comments=[]
 
-/* CARGAR */
-
 async function loadComments(){
 
 const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
@@ -162,25 +157,15 @@ headers:{
 
 const data=await res.json()
 
-comments=data.record.comments || []
+comments=data.record.comments||[]
 
 render()
 
 }
 
-/* MOSTRAR */
-
 function render(){
 
 const container=document.getElementById("comments")
-
-if(comments.length===0){
-
-container.innerHTML="<p>No hay comentarios todavía</p>"
-
-return
-
-}
 
 container.innerHTML=comments.map((c,i)=>`
 
@@ -192,11 +177,11 @@ container.innerHTML=comments.map((c,i)=>`
 
 <div class="reply-box">
 
-<b>Responder como IDILSA</b>
+<textarea id="reply${i}" placeholder="Responder como IDILSA...">${c.reply||""}</textarea>
 
-<textarea id="reply${i}" placeholder="Escribe la respuesta...">${c.reply||""}</textarea>
-
-<button onclick="sendReply(${i})">Guardar respuesta</button>
+<button onclick="sendReply(${i})">
+${c.reply ? "Actualizar respuesta" : "Enviar respuesta"}
+</button>
 
 </div>
 
@@ -206,31 +191,16 @@ container.innerHTML=comments.map((c,i)=>`
 
 }
 
-/* RESPONDER */
-
 async function sendReply(i){
 
 const text=document.getElementById("reply"+i).value.trim()
 
 if(!text){
-
 alert("Escribe una respuesta")
-
 return
-
 }
 
 comments[i].reply=text
-
-await save()
-
-render()
-
-}
-
-/* GUARDAR */
-
-async function save(){
 
 await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{
 
@@ -245,6 +215,8 @@ headers:{
 body:JSON.stringify({comments})
 
 })
+
+render()
 
 }
 
