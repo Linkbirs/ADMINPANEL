@@ -23,8 +23,6 @@ padding:40px;
 color:#222;
 }
 
-/* HEADER */
-
 .header{
 display:flex;
 align-items:center;
@@ -42,14 +40,10 @@ font-size:24px;
 font-weight:700;
 }
 
-/* CONTENEDOR */
-
 .container{
 max-width:900px;
 margin:auto;
 }
-
-/* COMMENT CARD */
 
 .comment{
 background:white;
@@ -57,14 +51,22 @@ padding:22px;
 border-radius:18px;
 margin-bottom:20px;
 box-shadow:0 10px 25px rgba(0,0,0,.08);
-transition:.2s;
 }
 
-.comment:hover{
-transform:translateY(-2px);
+.featured{
+border:2px solid #FFD700;
 }
 
-/* USER */
+.featured-tag{
+background:#FFD700;
+color:#000;
+font-size:12px;
+padding:4px 8px;
+border-radius:6px;
+display:inline-block;
+margin-bottom:8px;
+font-weight:600;
+}
 
 .username{
 font-weight:700;
@@ -76,8 +78,6 @@ color:#555;
 line-height:1.6;
 margin-bottom:12px;
 }
-
-/* RESPUESTA ADMIN */
 
 .admin-reply{
 display:flex;
@@ -101,7 +101,18 @@ color:#003B8E;
 font-size:13px;
 }
 
-/* TEXTAREA */
+.reactions{
+margin-top:8px;
+display:flex;
+gap:12px;
+}
+
+.reactions button{
+border:none;
+background:none;
+cursor:pointer;
+font-size:14px;
+}
 
 textarea{
 width:100%;
@@ -112,27 +123,27 @@ resize:none;
 font-size:14px;
 }
 
-/* BUTTON */
-
 button{
-margin-top:10px;
-padding:10px 16px;
+margin-top:8px;
+padding:8px 14px;
 background:#003B8E;
 color:white;
 border:none;
-border-radius:10px;
-font-weight:600;
+border-radius:8px;
 cursor:pointer;
+}
+
+button.delete{
+background:#c62828;
+}
+
+button.feature{
+background:#f5b400;
+color:black;
 }
 
 button:hover{
 opacity:.9;
-}
-
-.empty{
-text-align:center;
-color:#777;
-padding:40px;
 }
 
 </style>
@@ -162,14 +173,16 @@ let comments=[]
 async function loadComments(){
 
 const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
-headers:{
-'X-Master-Key':MASTER_KEY
-}
+headers:{'X-Master-Key':MASTER_KEY}
 })
 
 const data=await res.json()
 
 comments=data.record.comments || []
+
+/* ordenar destacados arriba */
+
+comments.sort((a,b)=>(b.featured===true)-(a.featured===true))
 
 render()
 
@@ -179,16 +192,11 @@ function render(){
 
 const container=document.getElementById("comments")
 
-if(comments.length===0){
-
-container.innerHTML=`<div class="empty">No hay comentarios todavía</div>`
-
-return
-}
-
 container.innerHTML=comments.map((c,i)=>`
 
-<div class="comment">
+<div class="comment ${c.featured?'featured':''}">
+
+${c.featured?'<div class="featured-tag">⭐ Comentario destacado</div>':''}
 
 <div class="username">${c.username}</div>
 
@@ -201,21 +209,36 @@ ${c.reply ? `
 <img src="WhatsApp Image 2026-03-07 at 9.50.29 PM.jpeg">
 
 <div>
+
 <div class="admin-name">IDILSA</div>
+
 <div>${c.reply}</div>
+
+<div class="reactions">
+
+<button onclick="likeReply(${i})">👍 ${c.replyLikes||0}</button>
+
+<button onclick="dislikeReply(${i})">👎 ${c.replyDislikes||0}</button>
+
+</div>
+
 </div>
 
 </div>
 
 `:""}
 
-<textarea id="reply-${i}" rows="3">${c.reply ? c.reply : ""}</textarea>
+<textarea id="reply-${i}" rows="3">${c.reply||""}</textarea>
 
-<button onclick="reply(${i})">
+<button onclick="reply(${i})">${c.reply?'Actualizar respuesta':'Responder'}</button>
 
-${c.reply ? "Actualizar respuesta" : "Responder"}
+<button class="feature" onclick="toggleFeatured(${i})">
+
+${c.featured?'Quitar destacado':'Destacar'}
 
 </button>
+
+<button class="delete" onclick="deleteComment(${i})">Borrar</button>
 
 </div>
 
@@ -244,17 +267,56 @@ async function reply(i){
 
 const text=document.getElementById(`reply-${i}`).value.trim()
 
-if(!text){
-
-alert("Escribe una respuesta")
-
-return
-
-}
+if(!text){alert("Escribe una respuesta");return}
 
 comments[i].reply=text
 
+if(!comments[i].replyLikes)comments[i].replyLikes=0
+if(!comments[i].replyDislikes)comments[i].replyDislikes=0
+
 await save()
+
+loadComments()
+
+}
+
+function likeReply(i){
+
+comments[i].replyLikes=(comments[i].replyLikes||0)+1
+
+save()
+
+render()
+
+}
+
+function dislikeReply(i){
+
+comments[i].replyDislikes=(comments[i].replyDislikes||0)+1
+
+save()
+
+render()
+
+}
+
+function deleteComment(i){
+
+if(!confirm("Eliminar comentario?"))return
+
+comments.splice(i,1)
+
+save()
+
+loadComments()
+
+}
+
+function toggleFeatured(i){
+
+comments[i].featured=!comments[i].featured
+
+save()
 
 loadComments()
 
