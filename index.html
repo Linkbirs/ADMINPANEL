@@ -3,80 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IDILSA | Panel Admin</title>
+<title>IDILSA Admin | Responder Comentarios</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif
+}
 
 body{
 background:#f4f6fb;
-color:#111;
+padding:40px;
 }
-
-/* HERO */
-
-.hero{
-height:260px;
-background:
-linear-gradient(rgba(0,0,0,0.35),rgba(0,0,0,0.55)),
-url("https://i.ibb.co/HDMyyLZs/trabajadores.jpg");
-background-size:cover;
-background-position:center;
-display:flex;
-align-items:center;
-justify-content:center;
-text-align:center;
-}
-
-.hero img{
-width:110px;
-border-radius:14px;
-margin-bottom:10px;
-}
-
-.hero h1{
-font-size:2.2rem;
-color:white;
-font-weight:800;
-}
-
-.hero span{
-color:#4aa3ff;
-}
-
-/* CONTENEDOR */
 
 .container{
 max-width:900px;
-margin:40px auto;
-padding:0 16px;
+margin:auto;
 }
 
-/* CARD */
-
-.card{
-background:white;
-border-radius:22px;
-padding:30px;
-box-shadow:0 25px 60px rgba(0,0,0,.15);
-}
-
-/* COMMENTS */
-
-.comments{
-display:flex;
-flex-direction:column;
-gap:18px;
+.title{
+font-size:28px;
+font-weight:800;
+margin-bottom:30px;
 }
 
 .comment{
-background:#fff;
-padding:18px;
+background:white;
+padding:20px;
 border-radius:16px;
-box-shadow:0 10px 25px rgba(0,0,0,.08);
+box-shadow:0 10px 25px rgba(0,0,0,.1);
+margin-bottom:20px;
 }
 
 .username{
@@ -84,32 +45,44 @@ font-weight:700;
 margin-bottom:6px;
 }
 
-.comment p{
-font-size:14px;
-line-height:1.6;
+.text{
+margin-bottom:14px;
 color:#444;
 }
 
 .reply-box{
-margin-top:10px;
+display:flex;
+flex-direction:column;
+gap:10px;
 }
 
 .reply-box textarea{
-width:100%;
 padding:10px;
 border-radius:10px;
-border:1px solid #ccc;
-margin-top:6px;
+border:1px solid #ddd;
+resize:none;
 }
 
 .reply-box button{
-margin-top:8px;
 background:#003B8E;
 color:white;
 border:none;
-padding:10px 14px;
+padding:10px;
 border-radius:10px;
 cursor:pointer;
+font-weight:600;
+}
+
+.reply-box button:hover{
+opacity:.9;
+}
+
+.replied{
+background:#eef4ff;
+padding:10px;
+border-radius:8px;
+margin-top:10px;
+font-size:13px;
 }
 
 </style>
@@ -117,24 +90,17 @@ cursor:pointer;
 
 <body>
 
-<section class="hero">
-<div>
-<img src="WhatsApp Image 2026-03-07 at 9.50.29 PM.jpeg">
-<h1>Panel <span>IDILSA</span></h1>
-</div>
-</section>
+<div class="container">
 
-<section class="container">
+<div class="title">Panel Admin - Comentarios IDILSA</div>
 
-<div class="card">
-
-<div class="comments" id="comments"></div>
+<div id="comments"></div>
 
 </div>
-
-</section>
 
 <script>
+
+/* CONFIG JSONBIN */
 
 const BIN_ID="69acf753ae596e708f6b9906"
 
@@ -144,26 +110,28 @@ const ACCESS_KEY="$2a$10$I6PZpdf7tigg4VzFm.HK4.0prPJwN4BpoCJiiLFEAzstr9juBlx.K"
 
 let comments=[]
 
+/* CARGAR COMENTARIOS */
+
 async function loadComments(){
 
 const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
-
 headers:{
 'X-Master-Key':MASTER_KEY,
 'X-Access-Key':ACCESS_KEY
 }
-
 })
 
 const data=await res.json()
 
-comments=data.record.comments||[]
+comments=data.record.comments || []
 
-render()
+renderComments()
 
 }
 
-function render(){
+/* MOSTRAR */
+
+function renderComments(){
 
 const container=document.getElementById("comments")
 
@@ -173,15 +141,15 @@ container.innerHTML=comments.map((c,i)=>`
 
 <div class="username">${c.username}</div>
 
-<p>${c.text}</p>
+<div class="text">${c.text}</div>
+
+${c.reply ? `<div class="replied"><b>Respuesta enviada:</b><br>${c.reply}</div>` : ""}
 
 <div class="reply-box">
 
-<textarea id="reply${i}" placeholder="Responder como IDILSA...">${c.reply||""}</textarea>
+<textarea id="reply-${i}" rows="3" placeholder="Escribir respuesta..."></textarea>
 
-<button onclick="sendReply(${i})">
-${c.reply ? "Actualizar respuesta" : "Enviar respuesta"}
-</button>
+<button onclick="reply(${i})">Responder</button>
 
 </div>
 
@@ -191,16 +159,9 @@ ${c.reply ? "Actualizar respuesta" : "Enviar respuesta"}
 
 }
 
-async function sendReply(i){
+/* GUARDAR */
 
-const text=document.getElementById("reply"+i).value.trim()
-
-if(!text){
-alert("Escribe una respuesta")
-return
-}
-
-comments[i].reply=text
+async function saveComments(){
 
 await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{
 
@@ -216,7 +177,24 @@ body:JSON.stringify({comments})
 
 })
 
-render()
+}
+
+/* RESPONDER */
+
+async function reply(i){
+
+const text=document.getElementById(`reply-${i}`).value.trim()
+
+if(!text){
+alert("Escribe una respuesta")
+return
+}
+
+comments[i].reply=text
+
+await saveComments()
+
+loadComments()
 
 }
 
