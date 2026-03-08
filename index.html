@@ -19,26 +19,18 @@ color:#111;
 /* HERO */
 
 .hero{
-position:relative;
 height:260px;
-background:url('https://images.unsplash.com/photo-1581092160562-40aa08e78837') center/cover no-repeat;
+background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),
+url("https://images.unsplash.com/photo-1581092160562-40aa08e78837");
+background-size:cover;
 display:flex;
 align-items:center;
 justify-content:center;
 }
 
-.hero::after{
-content:'';
-position:absolute;
-inset:0;
-background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.8));
-}
-
 .hero-content{
-position:relative;
-z-index:2;
-text-align:center;
 color:white;
+text-align:center;
 }
 
 .hero-content img{
@@ -75,7 +67,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.15);
 /* COMMENT */
 
 .comment{
-background:#fff;
+background:white;
 border-radius:16px;
 padding:18px;
 margin-bottom:18px;
@@ -94,29 +86,28 @@ color:#444;
 
 /* RESPUESTA */
 
-.admin-box{
-margin-top:14px;
-padding:14px;
-background:#f9fafc;
-border-left:4px solid #4aa3ff;
-border-radius:12px;
+.reply-box{
+margin-top:12px;
+background:#f3f6ff;
+padding:12px;
+border-radius:10px;
 }
 
-.admin-box textarea{
+.reply-box textarea{
 width:100%;
 padding:10px;
 margin-top:8px;
-border-radius:10px;
+border-radius:8px;
 border:1px solid #ccc;
 }
 
-.admin-box button{
-margin-top:10px;
-padding:10px 18px;
+.reply-box button{
+margin-top:8px;
+padding:10px 16px;
 background:#003B8E;
 color:white;
 border:none;
-border-radius:10px;
+border-radius:8px;
 cursor:pointer;
 }
 
@@ -140,7 +131,7 @@ cursor:pointer;
 
 <div class="card">
 
-<div id="comments-container">Cargando comentarios...</div>
+<div id="comments"></div>
 
 </div>
 
@@ -156,9 +147,9 @@ const ACCESS_KEY="$2a$10$I6PZpdf7tigg4VzFm.HK4.0prPJwN4BpoCJiiLFEAzstr9juBlx.K"
 
 let comments=[]
 
-async function loadComments(){
+/* CARGAR */
 
-try{
+async function loadComments(){
 
 const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
 
@@ -171,25 +162,21 @@ headers:{
 
 const data=await res.json()
 
-comments=data.record.comments||[]
+comments=data.record.comments || []
 
 render()
 
-}catch(e){
-
-document.getElementById("comments-container").innerHTML="Error cargando comentarios"
-
 }
 
-}
+/* MOSTRAR */
 
 function render(){
 
-const container=document.getElementById("comments-container")
+const container=document.getElementById("comments")
 
 if(comments.length===0){
 
-container.innerHTML="No hay comentarios todavía."
+container.innerHTML="<p>No hay comentarios todavía</p>"
 
 return
 
@@ -203,13 +190,13 @@ container.innerHTML=comments.map((c,i)=>`
 
 <p>${c.text}</p>
 
-<div class="admin-box">
+<div class="reply-box">
 
-<strong>Respuesta oficial IDILSA</strong>
+<b>Responder como IDILSA</b>
 
 <textarea id="reply${i}" placeholder="Escribe la respuesta...">${c.reply||""}</textarea>
 
-<button onclick="reply(${i})">Responder</button>
+<button onclick="sendReply(${i})">Guardar respuesta</button>
 
 </div>
 
@@ -219,7 +206,9 @@ container.innerHTML=comments.map((c,i)=>`
 
 }
 
-async function reply(i){
+/* RESPONDER */
+
+async function sendReply(i){
 
 const text=document.getElementById("reply"+i).value.trim()
 
@@ -238,6 +227,8 @@ await save()
 render()
 
 }
+
+/* GUARDAR */
 
 async function save(){
 
