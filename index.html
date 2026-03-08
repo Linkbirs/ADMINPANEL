@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IDILSA Admin | Responder Comentarios</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<title>Panel Admin | IDILSA</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 
 <style>
 
@@ -19,26 +20,51 @@ font-family:'Poppins',sans-serif
 body{
 background:#f4f6fb;
 padding:40px;
+color:#222;
 }
+
+/* HEADER */
+
+.header{
+display:flex;
+align-items:center;
+gap:15px;
+margin-bottom:35px;
+}
+
+.header img{
+width:50px;
+border-radius:10px;
+}
+
+.header h1{
+font-size:24px;
+font-weight:700;
+}
+
+/* CONTENEDOR */
 
 .container{
 max-width:900px;
 margin:auto;
 }
 
-.title{
-font-size:28px;
-font-weight:800;
-margin-bottom:30px;
-}
+/* COMMENT CARD */
 
 .comment{
 background:white;
-padding:20px;
-border-radius:16px;
-box-shadow:0 10px 25px rgba(0,0,0,.1);
+padding:22px;
+border-radius:18px;
 margin-bottom:20px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+transition:.2s;
 }
+
+.comment:hover{
+transform:translateY(-2px);
+}
+
+/* USER */
 
 .username{
 font-weight:700;
@@ -46,43 +72,67 @@ margin-bottom:6px;
 }
 
 .text{
-margin-bottom:14px;
-color:#444;
+color:#555;
+line-height:1.6;
+margin-bottom:12px;
 }
 
-.reply-box{
+/* RESPUESTA ADMIN */
+
+.admin-reply{
 display:flex;
-flex-direction:column;
 gap:10px;
+background:#eef4ff;
+padding:12px;
+border-radius:10px;
+border-left:4px solid #003B8E;
+margin-bottom:12px;
 }
 
-.reply-box textarea{
-padding:10px;
+.admin-reply img{
+width:30px;
+height:30px;
+border-radius:8px;
+}
+
+.admin-name{
+font-weight:700;
+color:#003B8E;
+font-size:13px;
+}
+
+/* TEXTAREA */
+
+textarea{
+width:100%;
+padding:12px;
 border-radius:10px;
 border:1px solid #ddd;
 resize:none;
+font-size:14px;
 }
 
-.reply-box button{
+/* BUTTON */
+
+button{
+margin-top:10px;
+padding:10px 16px;
 background:#003B8E;
 color:white;
 border:none;
-padding:10px;
 border-radius:10px;
-cursor:pointer;
 font-weight:600;
+cursor:pointer;
 }
 
-.reply-box button:hover{
+button:hover{
 opacity:.9;
 }
 
-.replied{
-background:#eef4ff;
-padding:10px;
-border-radius:8px;
-margin-top:10px;
-font-size:13px;
+.empty{
+text-align:center;
+color:#777;
+padding:40px;
 }
 
 </style>
@@ -92,7 +142,10 @@ font-size:13px;
 
 <div class="container">
 
-<div class="title">Panel Admin - Comentarios IDILSA</div>
+<div class="header">
+<img src="WhatsApp Image 2026-03-07 at 9.50.29 PM.jpeg">
+<h1>Panel de Comentarios IDILSA</h1>
+</div>
 
 <div id="comments"></div>
 
@@ -100,24 +153,17 @@ font-size:13px;
 
 <script>
 
-/* CONFIG JSONBIN */
-
 const BIN_ID="69acf753ae596e708f6b9906"
 
 const MASTER_KEY="$2a$10$b7iTGCHm3sPBn6UyLHiCZ.gSwzF/0y7X/a3mpVuqHE2ewj2sEd9Yi"
 
-const ACCESS_KEY="$2a$10$I6PZpdf7tigg4VzFm.HK4.0prPJwN4BpoCJiiLFEAzstr9juBlx.K"
-
 let comments=[]
-
-/* CARGAR COMENTARIOS */
 
 async function loadComments(){
 
 const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
 headers:{
-'X-Master-Key':MASTER_KEY,
-'X-Access-Key':ACCESS_KEY
+'X-Master-Key':MASTER_KEY
 }
 })
 
@@ -125,15 +171,20 @@ const data=await res.json()
 
 comments=data.record.comments || []
 
-renderComments()
+render()
 
 }
 
-/* MOSTRAR */
-
-function renderComments(){
+function render(){
 
 const container=document.getElementById("comments")
+
+if(comments.length===0){
+
+container.innerHTML=`<div class="empty">No hay comentarios todavía</div>`
+
+return
+}
 
 container.innerHTML=comments.map((c,i)=>`
 
@@ -143,15 +194,28 @@ container.innerHTML=comments.map((c,i)=>`
 
 <div class="text">${c.text}</div>
 
-${c.reply ? `<div class="replied"><b>Respuesta enviada:</b><br>${c.reply}</div>` : ""}
+${c.reply ? `
 
-<div class="reply-box">
+<div class="admin-reply">
 
-<textarea id="reply-${i}" rows="3" placeholder="Escribir respuesta..."></textarea>
+<img src="WhatsApp Image 2026-03-07 at 9.50.29 PM.jpeg">
 
-<button onclick="reply(${i})">Responder</button>
+<div>
+<div class="admin-name">IDILSA</div>
+<div>${c.reply}</div>
+</div>
 
 </div>
+
+`:""}
+
+<textarea id="reply-${i}" rows="3">${c.reply ? c.reply : ""}</textarea>
+
+<button onclick="reply(${i})">
+
+${c.reply ? "Actualizar respuesta" : "Responder"}
+
+</button>
 
 </div>
 
@@ -159,9 +223,7 @@ ${c.reply ? `<div class="replied"><b>Respuesta enviada:</b><br>${c.reply}</div>`
 
 }
 
-/* GUARDAR */
-
-async function saveComments(){
+async function save(){
 
 await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{
 
@@ -169,8 +231,7 @@ method:"PUT",
 
 headers:{
 'Content-Type':'application/json',
-'X-Master-Key':MASTER_KEY,
-'X-Access-Key':ACCESS_KEY
+'X-Master-Key':MASTER_KEY
 },
 
 body:JSON.stringify({comments})
@@ -179,20 +240,21 @@ body:JSON.stringify({comments})
 
 }
 
-/* RESPONDER */
-
 async function reply(i){
 
 const text=document.getElementById(`reply-${i}`).value.trim()
 
 if(!text){
+
 alert("Escribe una respuesta")
+
 return
+
 }
 
 comments[i].reply=text
 
-await saveComments()
+await save()
 
 loadComments()
 
